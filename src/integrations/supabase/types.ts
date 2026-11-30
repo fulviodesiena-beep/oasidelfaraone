@@ -103,6 +103,10 @@ export type Database = {
           room_id: string
           source: string
           status: Database["public"]["Enums"]["booking_status"]
+          stripe_payment_intent: string | null
+          stripe_session_id: string | null
+          refunded_amount: number
+          cancelled_at: string | null
           total_nights: number
           total_price: number
         }
@@ -147,6 +151,10 @@ export type Database = {
           room_id?: string
           source?: string
           status?: Database["public"]["Enums"]["booking_status"]
+          stripe_payment_intent?: string | null
+          stripe_session_id?: string | null
+          refunded_amount?: number
+          cancelled_at?: string | null
           total_nights?: number
           total_price?: number
         }
@@ -191,6 +199,10 @@ export type Database = {
           room_id?: string
           source?: string
           status?: Database["public"]["Enums"]["booking_status"]
+          stripe_payment_intent?: string | null
+          stripe_session_id?: string | null
+          refunded_amount?: number
+          cancelled_at?: string | null
           total_nights?: number
           total_price?: number
         }

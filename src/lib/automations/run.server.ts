@@ -48,8 +48,10 @@ export async function renderItem(db: DB, item: Pick<DueItem, "msgKey" | "lang" |
   const site = `${SITE}${langPath(lang)}/#book`;
   // A1 and A11 carry the private page where the guest uploads the travelers' documents.
   if ((item.msgKey === "A1" || item.msgKey === "A11") && item.bookingId) {
-    const { data: stay } = await db.from("bookings").select("check_out").eq("id", item.bookingId).maybeSingle();
+    const { data: stay } = await db.from("bookings").select("check_out, stripe_payment_intent").eq("id", item.bookingId).maybeSingle();
     if (stay?.check_out) links.push({ label: L("upload"), url: `${SITE}/documenti/${await signUploadToken(item.bookingId, uploadExpiry(stay.check_out))}${lang === "it" ? "" : `?l=${lang}`}` });
+    // Paid online: the confirmation carries the self-service cancellation link (75 % refund until 20 days before).
+    if (item.msgKey === "A1" && stay?.stripe_payment_intent) links.push({ label: L("cancel"), url: `${SITE}/cancella/${await signToken("cancel", item.bookingId)}${lang === "it" ? "" : `?l=${lang}`}` });
   }
   switch (item.msgKey) {
     case "A1": links.push({ label: L("mina"), url: `https://wa.me/${MINA_WHATSAPP}` }); break;

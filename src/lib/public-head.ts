@@ -15,7 +15,8 @@ const FAQS: [string, ReactNode, string][] = [
   ["Serve il visto per l’Egitto?", "Verifica sempre i requisiti aggiornati sul sito ufficiale viaggiaresicuri.it della Farnesina prima di partire.", ""],
   ["Come si arriva dall’aeroporto di Sharm?", "Il transfer lo organizza il nostro referente sul posto, Mina. Puoi aggiungerlo quando prenoti: 20 € solo andata, 40 € andata e ritorno, per tutta la prenotazione.", ""],
   ["Come prenoto?", "Scegli le date sul sito e invia la richiesta: Fulvio ti risponde di persona e conferma la prenotazione via WhatsApp o email.", ""],
-  ["Come si paga?", "Con bonifico bancario, solo dopo che Fulvio ti ha confermato date e prezzo. IBAN e intestatario li trovi nel riepilogo della prenotazione; importo e scadenza te li indica Fulvio nella conferma.", ""],
+  ["Come si paga?", "Al momento della prenotazione paghi l’intero soggiorno con carta, in modo sicuro tramite Stripe: la prenotazione è confermata appena il pagamento va a buon fine. Se preferisci, puoi prima scrivere a Fulvio su WhatsApp.", ""],
+  ["Posso cancellare?", "Sì, fino a 20 giorni prima dell’arrivo, dal link nell’email di conferma: ti rimborsiamo il 75% dell’importo pagato e tratteniamo il 25%. Dopo, il soggiorno non è rimborsabile.", ""],
 ];
 const JSONLD = [
   { "@context": "https://schema.org", "@type": ["VacationRental", "LodgingBusiness"],

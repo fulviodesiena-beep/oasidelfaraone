@@ -37,4 +37,4 @@ export function loadMetaPixel(pixelId: string) {
   document.head.appendChild(s);
   f("init", pixelId); f("track", "PageView");
 }
-export function trackEvent(name: "Lead" | "Contact") { try { window.fbq?.("track", name); } catch { /* ignore */ } }
+export function trackEvent(name: "Lead" | "Contact" | "InitiateCheckout" | "Purchase") { try { window.fbq?.("track", name); } catch { /* ignore */ } }

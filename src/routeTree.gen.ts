@@ -16,6 +16,7 @@ import { Route as DisiscrizioneRouteImport } from './routes/disiscrizione'
 import { Route as EnRouteImport } from './routes/en'
 import { Route as GuidaSharmRouteImport } from './routes/guida-sharm'
 import { Route as InvestireRouteImport } from './routes/investire'
+import { Route as PrenotazioneConfermataRouteImport } from './routes/prenotazione-confermata'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RitoRouteImport } from './routes/rito'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -32,6 +33,7 @@ import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminTodayRouteImport } from './routes/admin.today'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
 import { Route as AdminResetPasswordRouteImport } from './routes/admin_.reset-password'
+import { Route as CancellaTokenRouteImport } from './routes/cancella.$token'
 import { Route as DeAbmeldenRouteImport } from './routes/de_.abmelden'
 import { Route as DeInvestierenRouteImport } from './routes/de_.investieren'
 import { Route as DePrivacyRouteImport } from './routes/de_.privacy'
@@ -45,6 +47,7 @@ import { Route as EnSharmGuideRouteImport } from './routes/en_.sharm-guide'
 import { Route as EnUnsubscribeRouteImport } from './routes/en_.unsubscribe'
 import { Route as NewsletterConfermaRouteImport } from './routes/newsletter.conferma'
 import { Route as ApiPublicBrevoWebhookRouteImport } from './routes/api/public/brevo-webhook'
+import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe-webhook'
 import { Route as ApiPublicDTokenRouteImport } from './routes/api/public/d.$token'
 import { Route as ApiPublicIcalTokenRouteImport } from './routes/api/public/ical.$token'
 import { Route as ApiPublicJobsAutomationsRouteImport } from './routes/api/public/jobs/automations'
@@ -87,6 +90,11 @@ const GuidaSharmRoute = GuidaSharmRouteImport.update({
 const InvestireRoute = InvestireRouteImport.update({
   id: '/investire',
   path: '/investire',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrenotazioneConfermataRoute = PrenotazioneConfermataRouteImport.update({
+  id: '/prenotazione-confermata',
+  path: '/prenotazione-confermata',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -169,6 +177,11 @@ const AdminResetPasswordRoute = AdminResetPasswordRouteImport.update({
   path: '/admin/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CancellaTokenRoute = CancellaTokenRouteImport.update({
+  id: '/cancella/$token',
+  path: '/cancella/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DeAbmeldenRoute = DeAbmeldenRouteImport.update({
   id: '/de_/abmelden',
   path: '/de/abmelden',
@@ -234,6 +247,11 @@ const ApiPublicBrevoWebhookRoute = ApiPublicBrevoWebhookRouteImport.update({
   path: '/api/public/brevo-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
+  id: '/api/public/stripe-webhook',
+  path: '/api/public/stripe-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicDTokenRoute = ApiPublicDTokenRouteImport.update({
   id: '/api/public/d/$token',
   path: '/api/public/d/$token',
@@ -285,6 +303,7 @@ export interface FileRoutesByFullPath {
   '/en': typeof EnRoute
   '/guida-sharm': typeof GuidaSharmRoute
   '/investire': typeof InvestireRoute
+  '/prenotazione-confermata': typeof PrenotazioneConfermataRoute
   '/privacy': typeof PrivacyRoute
   '/rito': typeof RitoRoute
   '/admin/bookings': typeof AdminBookingsRoute
@@ -300,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/admin/today': typeof AdminTodayRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/cancella/$token': typeof CancellaTokenRoute
   '/de/abmelden': typeof DeAbmeldenRoute
   '/de/investieren': typeof DeInvestierenRoute
   '/de/privacy': typeof DePrivacyRoute
@@ -314,6 +334,7 @@ export interface FileRoutesByFullPath {
   '/newsletter/conferma': typeof NewsletterConfermaRoute
   '/admin/': typeof AdminIndexRoute
   '/api/public/brevo-webhook': typeof ApiPublicBrevoWebhookRoute
+  '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/d/$token': typeof ApiPublicDTokenRoute
   '/api/public/ical/$token': typeof ApiPublicIcalTokenRoute
   '/api/public/jobs/automations': typeof ApiPublicJobsAutomationsRoute
@@ -330,6 +351,7 @@ export interface FileRoutesByTo {
   '/en': typeof EnRoute
   '/guida-sharm': typeof GuidaSharmRoute
   '/investire': typeof InvestireRoute
+  '/prenotazione-confermata': typeof PrenotazioneConfermataRoute
   '/privacy': typeof PrivacyRoute
   '/rito': typeof RitoRoute
   '/admin/bookings': typeof AdminBookingsRoute
@@ -345,6 +367,7 @@ export interface FileRoutesByTo {
   '/admin/today': typeof AdminTodayRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/cancella/$token': typeof CancellaTokenRoute
   '/de/abmelden': typeof DeAbmeldenRoute
   '/de/investieren': typeof DeInvestierenRoute
   '/de/privacy': typeof DePrivacyRoute
@@ -359,6 +382,7 @@ export interface FileRoutesByTo {
   '/newsletter/conferma': typeof NewsletterConfermaRoute
   '/admin': typeof AdminIndexRoute
   '/api/public/brevo-webhook': typeof ApiPublicBrevoWebhookRoute
+  '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/d/$token': typeof ApiPublicDTokenRoute
   '/api/public/ical/$token': typeof ApiPublicIcalTokenRoute
   '/api/public/jobs/automations': typeof ApiPublicJobsAutomationsRoute
@@ -377,6 +401,7 @@ export interface FileRoutesById {
   '/en': typeof EnRoute
   '/guida-sharm': typeof GuidaSharmRoute
   '/investire': typeof InvestireRoute
+  '/prenotazione-confermata': typeof PrenotazioneConfermataRoute
   '/privacy': typeof PrivacyRoute
   '/rito': typeof RitoRoute
   '/admin/bookings': typeof AdminBookingsRoute
@@ -392,6 +417,7 @@ export interface FileRoutesById {
   '/admin/today': typeof AdminTodayRoute
   '/admin_/login': typeof AdminLoginRoute
   '/admin_/reset-password': typeof AdminResetPasswordRoute
+  '/cancella/$token': typeof CancellaTokenRoute
   '/de_/abmelden': typeof DeAbmeldenRoute
   '/de_/investieren': typeof DeInvestierenRoute
   '/de_/privacy': typeof DePrivacyRoute
@@ -406,6 +432,7 @@ export interface FileRoutesById {
   '/newsletter/conferma': typeof NewsletterConfermaRoute
   '/admin/': typeof AdminIndexRoute
   '/api/public/brevo-webhook': typeof ApiPublicBrevoWebhookRoute
+  '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/d/$token': typeof ApiPublicDTokenRoute
   '/api/public/ical/$token': typeof ApiPublicIcalTokenRoute
   '/api/public/jobs/automations': typeof ApiPublicJobsAutomationsRoute
@@ -425,6 +452,7 @@ export interface FileRouteTypes {
     | '/en'
     | '/guida-sharm'
     | '/investire'
+    | '/prenotazione-confermata'
     | '/privacy'
     | '/rito'
     | '/admin/bookings'
@@ -440,6 +468,7 @@ export interface FileRouteTypes {
     | '/admin/today'
     | '/admin/login'
     | '/admin/reset-password'
+    | '/cancella/$token'
     | '/de/abmelden'
     | '/de/investieren'
     | '/de/privacy'
@@ -454,6 +483,7 @@ export interface FileRouteTypes {
     | '/newsletter/conferma'
     | '/admin/'
     | '/api/public/brevo-webhook'
+    | '/api/public/stripe-webhook'
     | '/api/public/d/$token'
     | '/api/public/ical/$token'
     | '/api/public/jobs/automations'
@@ -470,6 +500,7 @@ export interface FileRouteTypes {
     | '/en'
     | '/guida-sharm'
     | '/investire'
+    | '/prenotazione-confermata'
     | '/privacy'
     | '/rito'
     | '/admin/bookings'
@@ -485,6 +516,7 @@ export interface FileRouteTypes {
     | '/admin/today'
     | '/admin/login'
     | '/admin/reset-password'
+    | '/cancella/$token'
     | '/de/abmelden'
     | '/de/investieren'
     | '/de/privacy'
@@ -499,6 +531,7 @@ export interface FileRouteTypes {
     | '/newsletter/conferma'
     | '/admin'
     | '/api/public/brevo-webhook'
+    | '/api/public/stripe-webhook'
     | '/api/public/d/$token'
     | '/api/public/ical/$token'
     | '/api/public/jobs/automations'
@@ -516,6 +549,7 @@ export interface FileRouteTypes {
     | '/en'
     | '/guida-sharm'
     | '/investire'
+    | '/prenotazione-confermata'
     | '/privacy'
     | '/rito'
     | '/admin/bookings'
@@ -531,6 +565,7 @@ export interface FileRouteTypes {
     | '/admin/today'
     | '/admin_/login'
     | '/admin_/reset-password'
+    | '/cancella/$token'
     | '/de_/abmelden'
     | '/de_/investieren'
     | '/de_/privacy'
@@ -545,6 +580,7 @@ export interface FileRouteTypes {
     | '/newsletter/conferma'
     | '/admin/'
     | '/api/public/brevo-webhook'
+    | '/api/public/stripe-webhook'
     | '/api/public/d/$token'
     | '/api/public/ical/$token'
     | '/api/public/jobs/automations'
@@ -563,10 +599,12 @@ export interface RootRouteChildren {
   EnRoute: typeof EnRoute
   GuidaSharmRoute: typeof GuidaSharmRoute
   InvestireRoute: typeof InvestireRoute
+  PrenotazioneConfermataRoute: typeof PrenotazioneConfermataRoute
   PrivacyRoute: typeof PrivacyRoute
   RitoRoute: typeof RitoRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminResetPasswordRoute: typeof AdminResetPasswordRoute
+  CancellaTokenRoute: typeof CancellaTokenRoute
   DeAbmeldenRoute: typeof DeAbmeldenRoute
   DeInvestierenRoute: typeof DeInvestierenRoute
   DePrivacyRoute: typeof DePrivacyRoute
@@ -580,6 +618,7 @@ export interface RootRouteChildren {
   EnUnsubscribeRoute: typeof EnUnsubscribeRoute
   NewsletterConfermaRoute: typeof NewsletterConfermaRoute
   ApiPublicBrevoWebhookRoute: typeof ApiPublicBrevoWebhookRoute
+  ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
   ApiPublicDTokenRoute: typeof ApiPublicDTokenRoute
   ApiPublicIcalTokenRoute: typeof ApiPublicIcalTokenRoute
   ApiPublicJobsAutomationsRoute: typeof ApiPublicJobsAutomationsRoute
@@ -639,6 +678,13 @@ declare module '@tanstack/react-router' {
       path: '/investire'
       fullPath: '/investire'
       preLoaderRoute: typeof InvestireRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prenotazione-confermata': {
+      id: '/prenotazione-confermata'
+      path: '/prenotazione-confermata'
+      fullPath: '/prenotazione-confermata'
+      preLoaderRoute: typeof PrenotazioneConfermataRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -753,6 +799,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cancella/$token': {
+      id: '/cancella/$token'
+      path: '/cancella/$token'
+      fullPath: '/cancella/$token'
+      preLoaderRoute: typeof CancellaTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/de_/abmelden': {
       id: '/de_/abmelden'
       path: '/de/abmelden'
@@ -842,6 +895,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/brevo-webhook'
       fullPath: '/api/public/brevo-webhook'
       preLoaderRoute: typeof ApiPublicBrevoWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/stripe-webhook': {
+      id: '/api/public/stripe-webhook'
+      path: '/api/public/stripe-webhook'
+      fullPath: '/api/public/stripe-webhook'
+      preLoaderRoute: typeof ApiPublicStripeWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/d/$token': {
@@ -943,10 +1003,12 @@ const rootRouteChildren: RootRouteChildren = {
   EnRoute: EnRoute,
   GuidaSharmRoute: GuidaSharmRoute,
   InvestireRoute: InvestireRoute,
+  PrenotazioneConfermataRoute: PrenotazioneConfermataRoute,
   PrivacyRoute: PrivacyRoute,
   RitoRoute: RitoRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminResetPasswordRoute: AdminResetPasswordRoute,
+  CancellaTokenRoute: CancellaTokenRoute,
   DeAbmeldenRoute: DeAbmeldenRoute,
   DeInvestierenRoute: DeInvestierenRoute,
   DePrivacyRoute: DePrivacyRoute,
@@ -960,6 +1022,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnUnsubscribeRoute: EnUnsubscribeRoute,
   NewsletterConfermaRoute: NewsletterConfermaRoute,
   ApiPublicBrevoWebhookRoute: ApiPublicBrevoWebhookRoute,
+  ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
   ApiPublicDTokenRoute: ApiPublicDTokenRoute,
   ApiPublicIcalTokenRoute: ApiPublicIcalTokenRoute,
   ApiPublicJobsAutomationsRoute: ApiPublicJobsAutomationsRoute,

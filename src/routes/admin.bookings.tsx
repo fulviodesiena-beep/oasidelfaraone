@@ -15,6 +15,7 @@ import { BookingFormDialog, CHANNELS, emptyDraft, Field, SplitPreview, ConfirmIs
 import { BookingDocuments } from "@/components/admin/BookingDocuments";
 import { BookingCommunications } from "@/components/admin/BookingCommunications";
 import { BookingTravelers } from "@/components/admin/BookingTravelers";
+import { StripePanel } from "@/components/admin/StripePanel";
 import { Switch } from "@/components/ui/switch";
 import { useServerFn } from "@tanstack/react-start";
 import { checkAvailabilityLive } from "@/lib/ical.functions";
@@ -167,6 +168,7 @@ function BookingDetail({ booking, onClose }: { booking: Booking | null; onClose:
               : <Button type="button" size="sm" variant="outline" disabled={verify.isPending} onClick={() => verify.mutate()}>Pagamento verificato</Button>}
             {booking.ota_closed_at && <span className="text-xs text-muted-foreground">Chiusa su Booking.com il {new Date(booking.ota_closed_at).toLocaleString("it-IT")}</span>}
           </div>
+          <StripePanel booking={booking} />
           <Field label="Orario indicativo di arrivo"><Input placeholder="es. 16:00" value={extra.arrival_time} onChange={e => setExtra({ ...extra, arrival_time: e.target.value })} /></Field>
           <Field label="Orario indicativo di partenza"><Input placeholder="es. 10:00" value={extra.departure_time} onChange={e => setExtra({ ...extra, departure_time: e.target.value })} /></Field>
           <Field label="Email delegato (delega)"><Input type="email" value={extra.delegate_email} onChange={e => setExtra({ ...extra, delegate_email: e.target.value })} /></Field>

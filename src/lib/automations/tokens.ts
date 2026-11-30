@@ -7,7 +7,7 @@ async function hmac(secret: string, msg: string) {
   const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return b64u(await crypto.subtle.sign("HMAC", key, enc.encode(msg)));
 }
-export type TokenPurpose = "unsub" | "nl-confirm" | "brevo-webhook" | "doc" | "upload";
+export type TokenPurpose = "unsub" | "nl-confirm" | "brevo-webhook" | "doc" | "upload" | "hold" | "cancel";
 
 export async function signToken(purpose: TokenPurpose, subject: string, secret = process.env["EMAIL_TOKEN_SECRET"] ?? "") {
   if (!secret) throw new Error("EMAIL_TOKEN_SECRET mancante");
