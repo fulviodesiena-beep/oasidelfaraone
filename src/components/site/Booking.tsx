@@ -1,11 +1,13 @@
 import { useLanguage, publicPath } from "@/lib/i18n";
-import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Minus, Plus, ArrowRight, Car, Copy, Check, Landmark } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Minus, Plus, ArrowRight, Car, Copy, Check, Landmark, CreditCard, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatIban, OWNER_WHATSAPP, PAYMENT, ROOMS, wa } from "@/lib/site-data";
 import { dateKey, MAX_GUESTS, quote, TRANSFER_PRICES, transferTotal, type TransferTrip } from "@/lib/pricing";
 import { requestNewsletterIfConsented, saveInquiryWithin, type InquiryInput } from "@/lib/inquiries";
 import { useServerFn } from "@tanstack/react-start";
+import { createCheckout, releaseHold, stripeEnabled } from "@/lib/stripe.functions";
+import { POLICY_TEXTS } from "@/lib/stripe-policy";
 import { subscribeNewsletter } from "@/lib/newsletter.functions";
 import { trackEvent } from "@/lib/tracking";
 import { isOccupied, rangeHitsOccupied, type Range } from "@/lib/availability";
@@ -34,6 +36,25 @@ export function Booking({ extras, toggleExtra }: { extras: string[]; toggleExtra
   const [children, setChildren] = useState(0);
   const [step, setStep] = useState<"dates" | "details">("dates");
   const [opened, setOpened] = useState(false);
+  // Online payment (Stripe): on when the server has the keys; otherwise the WhatsApp request + bank transfer as before.
+  const checkStripe = useServerFn(stripeEnabled), checkout = useServerFn(createCheckout), release = useServerFn(releaseHold);
+  const [stripeOn, setStripeOn] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState<string | null>(null);
+  const [payNotice, setPayNotice] = useState<string | null>(null);
+  const submitMode = useRef<"pay" | "request">("request");
+  useEffect(() => { checkStripe().then(r => setStripeOn(r.enabled), () => {}); }, [checkStripe]);
+  useEffect(() => {
+    // Back from Stripe without paying: free the held dates at once.
+    const sp = new URLSearchParams(window.location.search);
+    const hold = sp.get("h");
+    if (sp.get("pagamento") !== "annullato" || !hold) return;
+    release({ data: { token: hold } }).finally(() => {
+      setPayNotice(t("Pagamento annullato: nessun addebito, le date sono di nuovo libere."));
+      sp.delete("pagamento"); sp.delete("h");
+      window.history.replaceState(null, "", `${window.location.pathname}${sp.size ? `?${sp}` : ""}${window.location.hash}`);
+    });
+  }, [release, t]);
   const [showNote, setShowNote] = useState(false);
   const [occupied, setOccupied] = useState<Range[]>([]);
   const [transfer, setTransfer] = useState<TransferTrip | null>(null);
@@ -54,6 +75,7 @@ export function Booking({ extras, toggleExtra }: { extras: string[]; toggleExtra
   const fmt = (s: string) => parse(s).toLocaleDateString(locale.format, { day: "numeric", month: "short" });
 
   return <div className="grid items-start gap-8 lg:grid-cols-[1.1fr_1fr]">
+    {payNotice && <p role="status" className="border border-gold-light/40 p-3 text-sm text-gold-light lg:col-span-2">{payNotice}</p>}
     <div className="min-w-0">
       <div className="mb-6 flex items-center justify-between border-b border-border pb-5">
         <Button variant="ghost" size="icon" aria-label={t("Mese precedente")} disabled={month <= new Date(today.getFullYear(), today.getMonth(), 1)} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft /></Button>
@@ -91,6 +113,22 @@ export function Booking({ extras, toggleExtra }: { extras: string[]; toggleExtra
         <Button disabled={!valid} className="mt-6 h-12 w-full" onClick={() => setStep("details")}>{t("Vedi disponibilità")}<ArrowRight /></Button>
       </> : <form className="space-y-4" onSubmit={async e => {
         e.preventDefault(); const form = new FormData(e.currentTarget);
+        const mode = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value ?? submitMode.current;
+        if (mode === "pay") {
+          setPayError(null);
+          if (form.get("accept_policy") !== "on") { setPayError(t("Per pagare devi accettare le condizioni di cancellazione.")); return; }
+          setPaying(true);
+          const contact = { guest_name: String(form.get("Nome") ?? ""), guest_email: String(form.get("Email") ?? ""), guest_phone: String(form.get("Telefono") ?? "") };
+          const inquiry: InquiryInput = { ...contact, check_in: checkIn, check_out: checkOut, adults, children, extras: transfer ? [transferLabel] : [], message: t("Prenotazione online con pagamento Stripe avviata"), consent_privacy: true, consent_marketing: form.get("consent_marketing") === "on", consent_occasions: form.get("consent_occasions") === "on", special_dates: String(form.get("special_dates") ?? "").trim().slice(0, 500), language };
+          await saveInquiryWithin(inquiry);
+          requestNewsletterIfConsented(inquiry, subscribe);
+          try {
+            const r = await checkout({ data: { checkIn, checkOut, adults, children, transfer, name: contact.guest_name, email: contact.guest_email, phone: contact.guest_phone, language, notes: [String(form.get("Note") ?? ""), String(form.get("special_dates") ?? "")].filter(x => x.trim()).join("\n"), acceptPolicy: true } });
+            trackEvent("InitiateCheckout");
+            if (r.url) window.location.href = r.url; else throw new Error(t("Pagamento non disponibile, riprova."));
+          } catch (err) { setPayError((err as Error).message); setPaying(false); }
+          return;
+        }
         const extraNames = [...(transfer ? [transferLabel] : [])];
         const note = String(form.get("Note") ?? "").trim();
         const special = String(form.get("special_dates") ?? "").trim().slice(0, 500);
@@ -127,7 +165,20 @@ export function Booking({ extras, toggleExtra }: { extras: string[]; toggleExtra
         <label className="flex items-start gap-3 text-xs"><input type="checkbox" name="consent_privacy" required className="mt-0.5 accent-primary" /><span>{t("Ho letto l’")} <a href={publicPath(language, "privacy")} target="_blank" rel="noreferrer" className="underline">{t("informativa privacy")}</a> {t("e acconsento al trattamento dei dati per gestire la richiesta (obbligatorio).")}</span></label>
         <label className="flex items-start gap-3 text-xs"><input type="checkbox" name="consent_marketing" className="mt-0.5 accent-primary" /><span>{t("Voglio ricevere offerte e novità (facoltativo).")}</span></label>
         <label className="flex items-start gap-3 text-xs"><input type="checkbox" name="consent_occasions" className="mt-0.5 accent-primary" /><span>{t("Acconsento a ricevere offerte personalizzate in occasione delle ricorrenze mie e dei miei compagni di viaggio (facoltativo).")}</span></label>
-        <Button type="submit" className="h-12 w-full whitespace-normal">{t("Richiedi prenotazione")}<ArrowRight /></Button>
+        {stripeOn && q.total !== null && !q.minStayWarning ? <>
+          <section aria-labelledby="policy-title" className="payment-box">
+            <p id="policy-title" className="eyebrow flex items-center gap-2"><ShieldCheck className="size-4" />{t("Pagamento e cancellazione")}</p>
+            <p className="mt-3 text-sm leading-relaxed">{t(POLICY_TEXTS[0])}</p>
+            <p className="mt-2 text-sm leading-relaxed" data-testid="cancel-policy">{t(POLICY_TEXTS[1])}</p>
+            <label className="mt-3 flex items-start gap-3 text-xs"><input type="checkbox" name="accept_policy" className="mt-0.5 accent-primary" /><span>{t(POLICY_TEXTS[2])}</span></label>
+          </section>
+          <Button type="submit" name="mode" value="pay" onClick={() => { submitMode.current = "pay"; }} disabled={paying} className="h-12 w-full whitespace-normal">{paying ? <Loader2 className="animate-spin" /> : <CreditCard />}{t("Paga {price} e prenota", { price: money(q.total ?? 0) })}</Button>
+          {payError && <p role="alert" className="text-sm text-destructive">{payError}</p>}
+          <p className="text-xs leading-relaxed text-muted-foreground">{t("Pagamento sicuro con Stripe: le date restano bloccate per te per 30 minuti mentre completi il pagamento. La prenotazione è confermata appena il pagamento va a buon fine.")}</p>
+          <Button type="submit" name="mode" value="request" onClick={() => { submitMode.current = "request"; }} variant="outline" className="h-11 w-full whitespace-normal">{t("Hai domande? Chiedi prima a Fulvio su WhatsApp")}</Button>
+          {opened && <p role="status" className="text-sm text-gold-light">{t("La richiesta è pronta su WhatsApp: inviala per contattare Fulvio.")}</p>}
+        </> : <>
+        <Button type="submit" name="mode" value="request" onClick={() => { submitMode.current = "request"; }} className="h-12 w-full whitespace-normal">{t("Richiedi prenotazione")}<ArrowRight /></Button>
         <p className="text-xs leading-relaxed text-muted-foreground">{t("Nessun pagamento online. Si apre WhatsApp con il messaggio pronto: invialo a Fulvio per ricevere conferma.")}</p>
         {opened && <p role="status" className="text-sm text-gold-light">{t("La richiesta è pronta su WhatsApp: inviala per contattare Fulvio.")}</p>}
         <section aria-labelledby="payment-title" className="payment-box">
@@ -139,6 +190,7 @@ export function Booking({ extras, toggleExtra }: { extras: string[]; toggleExtra
             <div><dt>{t("Causale")}</dt><dd>{t("Oasi del Faraone · {dates} · nome e cognome", { dates: `${fmt(checkIn)} → ${fmt(checkOut)}` })}</dd></div>
           </dl>
         </section>
+        </>}
         <Button type="button" variant="link" className="h-auto p-0" onClick={editDates}>{t("Modifica date")}</Button>
       </form>}
     </div>

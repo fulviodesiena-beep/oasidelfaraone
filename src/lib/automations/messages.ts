@@ -553,6 +553,7 @@ export const LINK_LABELS: Record<string, Record<Lang, string>> = {
   mina: { it: "Scrivi a Mina su WhatsApp", en: "Message Mina on WhatsApp", de: "Mina auf WhatsApp schreiben" },
   confirm: { it: "Confermo l'iscrizione", en: "Confirm subscription", de: "Abo bestätigen" },
   delega: { it: "Delega Domina (PDF)", en: "Domina authorisation (PDF)", de: "Domina-Vollmacht (PDF)" },
+  cancel: { it: "Gestisci o cancella la prenotazione", en: "Manage or cancel your booking", de: "Buchung verwalten oder stornieren" },
   upload: { it: "Carica i documenti dei viaggiatori", en: "Upload the travellers' documents", de: "Dokumente der Reisenden hochladen" },
   "scheda-gialla-it.pdf": { it: "Scheda gialla — italiano", en: "Yellow card — Italian", de: "Gelbe Karte — Italienisch" },
   "scheda-gialla-ar.pdf": { it: "Scheda gialla — arabo", en: "Yellow card — Arabic", de: "Gelbe Karte — Arabisch" },
